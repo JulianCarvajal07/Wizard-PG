@@ -5,13 +5,30 @@ body {
     display: flex;
     flex-direction: column;
 }
+
+.container-logo-title{
+    display:flex;
+    gap: 10px;
+    padding: 5px;
+    align-items: center;
+    color:white;
+}
+
+.title-personalizado{
+    padding: 5px 15px;
+    background-color: #3b82f6;
+    border-radius: 15px;
+}
+
 .navbar-app {
     background-color: #1e293b;
     border-bottom: 3px solid #3b82f6;
 }
+
 .main-wrapper {
     flex: 1;
 }
+
 .footer-app {
     background-color: #e2e8f0;
     font-size: 0.85rem;
