@@ -1,0 +1,35 @@
+/* Estilos específicos para el Paso 4: Suscripción y Estado */
+.sub-config-card {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+}
+
+.sql-preview-box {
+    background-color: #0f172a;
+    color: #38bdf8;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.82rem;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    border-left: 4px solid #3b82f6;
+    white-space: pre-wrap;
+}
+
+.health-card {
+    border: 1px solid #bbf7d0;
+    background-color: #f0fdf4;
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+}
+
+.status-pill-streaming {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+}

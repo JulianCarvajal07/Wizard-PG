@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/layout_wizard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        
+        <!-- Indicador de progreso de 4 pasos -->
+        <div class="stepper-wrapper">
+            <!-- Paso 1 -->
+            <div class="stepper-item {% if paso == 1 %}active{% elif paso > 1 %}completed{% endif %}">
+                <div class="step-counter">
+                    {% if paso > 1 %}<i class="bi bi-check-lg"></i>{% else %}1{% endif %}
+                </div>
+                <div class="step-name">Conexión y Validación</div>
+            </div>
+
+            <!-- Paso 2 -->
+            <div class="stepper-item {% if paso == 2 %}active{% elif paso > 2 %}completed{% endif %}">
+                <div class="step-counter">
+                    {% if paso > 2 %}<i class="bi bi-check-lg"></i>{% else %}2{% endif %}
+                </div>
+                <div class="step-name">Publicación y Snapshot</div>
+            </div>
+
+            <!-- Paso 3 -->
+            <div class="stepper-item {% if paso == 3 %}active{% elif paso > 3 %}completed{% endif %}">
+                <div class="step-counter">
+                    {% if paso > 3 %}<i class="bi bi-check-lg"></i>{% else %}3{% endif %}
+                </div>
+                <div class="step-name">Backup y Restauración</div>
+            </div>
+
+            <!-- Paso 4 -->
+            <div class="stepper-item {% if paso == 4 %}active{% endif %}">
+                <div class="step-counter">4</div>
+                <div class="step-name">Suscripción y Estado</div>
+            </div>
+        </div>
+
+        <!-- Tarjeta contenedora de la vista actual -->
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-dark">
+                    {% block step_title %}Configuración del Asistente{% endblock %}
+                </h5>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                    Paso {{ paso }} de 4
+                </span>
+            </div>
+            
+            <div class="card-body p-4">
+                <!-- Aquí se renderizará el contenido de cada archivo de templates/pasos/ -->
+                {% block wizard_step %}{% endblock %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

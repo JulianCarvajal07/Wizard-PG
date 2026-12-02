@@ -1,0 +1,134 @@
+{% extends "layout_wizard.html" %}
+
+{% block step_title %}Configuración de Nodos y Diagnóstico Inicial{% endblock %}
+
+{% block wizard_step %}
+<form method="POST" action="{% url 'paso1_conexion' %}" id="form-conexion">
+    {% csrf_token %}
+    
+    <div class="row g-4">
+        <!-- COLUMNA IZQUIERDA: SERVIDOR PUBLICADOR -->
+        <div class="col-md-6">
+            <div class="p-3 border rounded bg-light h-100">
+                <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
+                    <i class="bi bi-hdd-network-fill me-2"></i>Nodo Publicador (Origen)
+                </h6>
+                
+                <div class="row g-2 mb-2">
+                    <div class="col-8">
+                        <label class="form-label small fw-semibold">IP / Host</label>
+                        <input type="text" name="pub_host" class="form-control form-control-sm" 
+                               value="{{ datos.pub.host|default:'10.75.55.82' }}" placeholder="Ej: 10.75.55.82" required>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Puerto</label>
+                        <input type="number" name="pub_port" class="form-control form-control-sm" 
+                               value="{{ datos.pub.port|default:'5432' }}" required>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Base de Datos Origen</label>
+                    <input type="text" name="pub_db" class="form-control form-control-sm" 
+                           value="{{ datos.pub.db|default:'' }}" placeholder="Ej: super_app" required>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Usuario Administrador</label>
+                    <input type="text" name="pub_user" class="form-control form-control-sm" 
+                           value="{{ datos.pub.user|default:'postgres' }}" required>
+                </div>
+
+                <div class="mb-0">
+                    <label class="form-label small fw-semibold">Contraseña</label>
+                    <input type="password" name="pub_pass" class="form-control form-control-sm" 
+                           value="{{ datos.pub.password|default:'' }}" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: SERVIDOR SUSCRIPTOR -->
+        <div class="col-md-6">
+            <div class="p-3 border rounded bg-light h-100">
+                <h6 class="fw-bold text-success border-bottom pb-2 mb-3">
+                    <i class="bi bi-hdd-stack-fill me-2"></i>Nodo Suscriptor (Réplica)
+                </h6>
+                
+                <div class="row g-2 mb-2">
+                    <div class="col-8">
+                        <label class="form-label small fw-semibold">IP / Host</label>
+                        <input type="text" name="sub_host" class="form-control form-control-sm" 
+                               value="{{ datos.sub.host|default:'10.75.55.86' }}" placeholder="Ej: 10.75.55.86" required>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Puerto</label>
+                        <input type="number" name="sub_port" class="form-control form-control-sm" 
+                               value="{{ datos.sub.port|default:'5432' }}" required>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Base de Datos Destino</label>
+                    <input type="text" name="sub_db" class="form-control form-control-sm" 
+                           value="{{ datos.sub.db|default:'' }}" placeholder="Ej: super_app_replica" required>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Usuario Administrador</label>
+                    <input type="text" name="sub_user" class="form-control form-control-sm" 
+                           value="{{ datos.sub.user|default:'postgres' }}" required>
+                </div>
+
+                <div class="mb-0">
+                    <label class="form-label small fw-semibold">Contraseña</label>
+                    <input type="password" name="sub_pass" class="form-control form-control-sm" 
+                           value="{{ datos.sub.password|default:'' }}" required>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL DE RESULTADOS DE VALIDACIÓN (Se muestra tras pulsar "Validar") -->
+    {% if diagnostico %}
+    <div class="mt-4">
+        <h6 class="fw-bold mb-2">Resultado de Validación Técnica:</h6>
+        <ul class="list-group shadow-sm">
+            {% for item in diagnostico %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    {% if item.ok %}
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                    {% else %}
+                        <i class="bi bi-x-circle-fill text-danger me-2"></i>
+                    {% endif %}
+                    <strong>{{ item.titulo }}:</strong> <span class="text-muted small">{{ item.detalle }}</span>
+                </div>
+                <span class="badge {% if item.ok %}bg-success{% else %}bg-danger{% endif %}">
+                    {% if item.ok %}OK{% else %}Error{% endif %}
+                </span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- BOTONERA DE ACCIÓN -->
+    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+        <!-- Botón que dispara la validación sin avanzar de pantalla -->
+        <button type="submit" name="accion" value="validar" class="btn btn-outline-primary">
+            <i class="bi bi-shield-check me-1"></i> Validar Conexiones y Prerrequisitos
+        </button>
+
+        <!-- Botón Siguiente: Solo se habilita si todas las validaciones pasaron -->
+        {% if validacion_exitosa %}
+            <a href="{% url 'paso2_snapshot' %}" class="btn btn-primary">
+                Continuar a Publicación y Snapshot <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        {% else %}
+            <button type="button" class="btn btn-secondary" disabled title="Debes validar las conexiones exitosamente primero">
+                Continuar a Publicación y Snapshot <i class="bi bi-lock-fill ms-1"></i>
+            </button>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,61 @@
+/* Estilos específicos para el Paso 2: Publicación y Snapshot */
+.config-box {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+    height: 100%;
+    transition: border-color 0.2s ease;
+}
+
+.config-box:hover {
+    border-color: #cbd5e1;
+}
+
+.section-header {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1e293b;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 0.6rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.snapshot-console {
+    background-color: #0f172a;
+    color: #38bdf8;
+    font-family: 'Consolas', 'Courier New', monospace;
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid #10b981;
+}
+
+.snapshot-code {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #34d399;
+    letter-spacing: 0.5px;
+    background-color: rgba(16, 185, 129, 0.12);
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.25rem;
+    user-select: all;
+}
+
+.pulse-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background-color: #10b981;
+    border-radius: 50%;
+    margin-right: 6px;
+    animation: pulse-green 1.8s infinite;
+}
+
+@keyframes pulse-green {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}

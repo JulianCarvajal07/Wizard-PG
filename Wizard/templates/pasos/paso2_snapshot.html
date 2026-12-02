@@ -1,0 +1,138 @@
+{% extends "layout_wizard.html" %}
+{% load static %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/paso2_snapshot.css' %}">
+{% endblock %}
+
+{% block step_title %}Creación de Publicación y Captura de Snapshot Exportado{% endblock %}
+
+{% block wizard_step %}
+<form method="POST" action="{% url 'paso2_snapshot' %}" id="form-snapshot">
+    {% csrf_token %}
+
+    <!-- Alerta informativa del nodo activo -->
+    <div class="alert alert-light border d-flex align-items-center justify-content-between py-2 px-3 mb-4">
+        <div class="small">
+            <i class="bi bi-server text-primary me-2"></i>
+            Ejecutando en Publicador: <strong>{{ datos.pub.host|default:"10.75.55.82" }}</strong> 
+            (Base de datos: <strong>{{ datos.pub.db|default:"sin_definir" }}</strong>)
+        </div>
+        <span class="badge bg-primary">Nodo Origen</span>
+    </div>
+
+    <div class="row g-4">
+        <!-- BLOQUE 1: USUARIO DE REPLICACIÓN -->
+        <div class="col-md-6">
+            <div class="config-box">
+                <div class="section-header">
+                    <i class="bi bi-person-badge-fill text-primary"></i>
+                    <span>1. Rol de Replicación</span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Nombre del Usuario de Replicación</label>
+                    <input type="text" name="rep_user" class="form-control form-control-sm"
+                           value="{{ snapshot_cfg.rep_user|default:'usuario_rep' }}" required>
+                    <div class="form-text">Se creará con permiso <code>REPLICATION</code> y lectura sobre las tablas.</div>
+                </div>
+
+                <div class="mb-0">
+                    <label class="form-label small fw-semibold">Contraseña del Rol</label>
+                    <input type="password" name="rep_pass" class="form-control form-control-sm"
+                           value="{{ snapshot_cfg.rep_pass|default:'' }}" placeholder="Contraseña segura para el suscriptor" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- BLOQUE 2: PUBLICACIÓN Y SLOT -->
+        <div class="col-md-6">
+            <div class="config-box">
+                <div class="section-header">
+                    <i class="bi bi-broadcast text-success"></i>
+                    <span>2. Publicación y Replication Slot</span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Nombre Publicación</label>
+                        <input type="text" name="pub_name" class="form-control form-control-sm"
+                               value="{{ snapshot_cfg.pub_name|default:'pub_replicacion' }}" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Nombre del Slot</label>
+                        <input type="text" name="slot_name" class="form-control form-control-sm"
+                               value="{{ snapshot_cfg.slot_name|default:'slot_migracion_backup' }}" required>
+                    </div>
+                </div>
+
+                <div class="mb-0">
+                    <label class="form-label small fw-semibold">Alcance de Tablas</label>
+                    <select name="alcance_tablas" id="alcance_tablas" class="form-select form-select-sm" onchange="toggleTablasEspecificas()">
+                        <option value="ALL" {% if snapshot_cfg.alcance_tablas != 'CUSTOM' %}selected{% endif %}>
+                            Todas las tablas de la base de datos (FOR ALL TABLES)
+                        </option>
+                        <option value="CUSTOM" {% if snapshot_cfg.alcance_tablas == 'CUSTOM' %}selected{% endif %}>
+                            Seleccionar tablas específicas
+                        </option>
+                    </select>
+                </div>
+
+                <div class="mt-2 {% if snapshot_cfg.alcance_tablas != 'CUSTOM' %}d-none{% endif %}" id="box_tablas_custom">
+                    <label class="form-label small fw-semibold">Tablas (separadas por coma)</label>
+                    <input type="text" name="lista_tablas" class="form-control form-control-sm"
+                           value="{{ snapshot_cfg.lista_tablas|default:'' }}" placeholder="Ej: public.clientes, public.pagos">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONSOLA DE RESULTADO DEL SNAPSHOT EXPORTADO -->
+    {% if snapshot_id %}
+    <div class="snapshot-console mt-4 shadow-sm">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small text-uppercase fw-bold text-light">
+                <span class="pulse-dot"></span>Sesión de Snapshot Activa en Memoria
+            </span>
+            <span class="badge bg-success">Plugin: pgoutput</span>
+        </div>
+        <div class="mb-2">
+            <span class="text-secondary small">Snapshot ID Exportado:</span>
+            <span class="snapshot-code ms-2">{{ snapshot_id }}</span>
+        </div>
+        <p class="small text-light mb-0 opacity-75">
+            <i class="bi bi-info-circle me-1"></i>
+            La transacción de replicación permanecerá abierta en segundo plano mientras ejecutas el respaldo en el Paso 3 para evitar conflictos de llaves duplicadas.
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- BOTONERA DE NAVEGACIÓN -->
+    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+        <a href="{% url 'paso1_conexion' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Volver al Paso 1
+        </a>
+
+        <div class="d-flex gap-2">
+            <button type="submit" name="accion" value="generar_snapshot" class="btn btn-success">
+                <i class="bi bi-camera-fill me-1"></i> Crear Publicación y Congelar Snapshot
+            </button>
+
+            {% if snapshot_id %}
+                <a href="{% url 'paso3_backup' %}" class="btn btn-primary">
+                    Continuar a Backup y Restore <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            {% else %}
+                <button type="button" class="btn btn-secondary" disabled title="Debes generar el snapshot exportado primero">
+                    Continuar a Backup y Restore <i class="bi bi-lock-fill ms-1"></i>
+                </button>
+            {% endif %}
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/script_tablas.js' %}"></script>
+{% endblock %}

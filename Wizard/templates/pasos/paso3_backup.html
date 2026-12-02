@@ -1,0 +1,113 @@
+{% extends "layout_wizard.html" %}
+{% load static %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/paso3_backup.css' %}">
+{% endblock %}
+
+{% block step_title %}Exportación de Backup Consistente (Snapshot) y Restauración{% endblock %}
+
+{% block wizard_step %}
+<form method="POST" action="{% url 'paso3_backup' %}" data-url-estado="{% url 'paso3_estado_api' %}" id="form-backup">
+    {% csrf_token %}
+
+    <!-- Banner resumen del Snapshot vinculado -->
+    <div class="snapshot-banner d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="small text-muted d-block">Snapshot Exportado Vinculado (Slot: <strong>{{ snapshot_cfg.slot_name }}</strong>)</span>
+            <code class="fs-6 fw-bold text-success">{{ snapshot_id }}</code>
+        </div>
+        <div class="text-end small">
+            <div><strong>Origen:</strong> {{ datos.pub.host }} ({{ datos.pub.db }})</div>
+            <div><strong>Destino:</strong> {{ datos.sub.host }} ({{ datos.sub.db }})</div>
+        </div>
+    </div>
+
+    <!-- Parámetros de ejecución de pg_dump y pg_restore -->
+    <div class="backup-card mb-4">
+        <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
+            <i class="bi bi-file-earmark-zip-fill text-primary me-2"></i>Parámetros de Volcado y Carga Inicial
+        </h6>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Directorio Temporal Local (Archivo .dump)</label>
+                <input type="text" name="ruta_temp" class="form-control form-control-sm"
+                       value="{{ backup_cfg.ruta_temp|default:'C:\\Temp\\pg_wizard_backup' }}" required>
+                <div class="form-text">Ruta en esta máquina donde se guardará temporalmente el respaldo comprimido (<code>-F c</code>).</div>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Hilos Paralelos (pg_restore -j)</label>
+                <input type="number" name="jobs" class="form-control form-control-sm" min="1" max="16"
+                       value="{{ backup_cfg.jobs|default:'4' }}" required>
+                <div class="form-text">Acelera la carga e índices en la réplica.</div>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Limpieza Post-Restore</label>
+                <select name="eliminar_dump" class="form-select form-select-sm">
+                    <option value="SI" {% if backup_cfg.eliminar_dump != 'NO' %}selected{% endif %}>Borrar .dump al terminar</option>
+                    <option value="NO" {% if backup_cfg.eliminar_dump == 'NO' %}selected{% endif %}>Conservar archivo .dump</option>
+                </select>
+                <div class="form-text">Libera espacio en disco al finalizar.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra de progreso dinámica en vivo -->
+    <div id="panel-progreso" class="card border-primary mb-4 {% if not en_ejecucion and not paso3_ok %}d-none{% endif %}">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-bold small text-primary" id="lbl-fase">
+                    {% if paso3_ok %}COMPLETADO{% else %}Preparando proceso...{% endif %}
+                </span>
+                <span class="badge bg-primary" id="lbl-porcentaje">
+                    {% if paso3_ok %}100%{% else %}0%{% endif %}
+                </span>
+            </div>
+
+            <div class="progress mb-2" style="height: 22px;">
+                <div id="barra-progreso"
+                     class="progress-bar progress-bar-striped {% if paso3_ok %}bg-success{% else %}progress-bar-animated{% endif %}"
+                     role="progressbar"
+                     style="width: {% if paso3_ok %}100%{% else %}0%{% endif %};">
+                    {% if paso3_ok %}100%{% else %}0%{% endif %}
+                </div>
+            </div>
+
+            <div class="small fw-semibold text-dark" id="lbl-mensaje"></div>
+            <div class="small text-muted" id="lbl-detalle"></div>
+        </div>
+    </div>
+
+    <!-- Consola de salida de ejecución en vivo -->
+    <div id="contenedor-logs" class="mb-4 {% if not en_ejecucion and not paso3_ok %}d-none{% endif %}">
+        <label class="form-label small fw-bold text-secondary">Registro de Ejecución en Vivo (pg_dump / pg_restore):</label>
+        <div class="terminal-output" id="terminal-logs"></div>
+    </div>
+
+    <!-- Botonera -->
+    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+        <a href="{% url 'paso2_snapshot' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Volver al Paso 2
+        </a>
+
+        <div class="d-flex gap-2">
+            <button type="submit" id="btn-ejecutar-backup" class="btn btn-warning text-dark fw-semibold" {% if en_ejecucion %}disabled{% endif %}>
+                <i class="bi bi-play-circle-fill me-1"></i> Ejecutar Backup y Restaurar en Réplica
+            </button>
+
+            <a href="{% url 'paso4_suscripcion' %}" id="btn-siguiente-paso4"
+               class="btn {% if paso3_ok %}btn-primary{% else %}btn-secondary disabled{% endif %}">
+                Continuar a Suscripción <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/script_paso3.js' %}"></script>
+{% endblock %}

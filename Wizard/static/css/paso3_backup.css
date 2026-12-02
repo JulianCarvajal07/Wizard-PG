@@ -1,0 +1,43 @@
+/* Estilos específicos para el Paso 3: Backup y Restauración */
+.snapshot-banner {
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid #10b981;
+    border-radius: 0.5rem;
+    padding: 0.85rem 1.25rem;
+}
+
+.backup-card {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+}
+
+.terminal-output {
+    background-color: #0f172a;
+    color: #e2e8f0;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.82rem;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    max-height: 240px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    border: 1px solid #334155;
+}
+
+.terminal-output .log-success {
+    color: #34d399;
+    font-weight: 600;
+}
+
+.terminal-output .log-step {
+    color: #38bdf8;
+    font-weight: 600;
+}
+
+.terminal-output .log-error {
+    color: #f87171;
+    font-weight: 600;
+}

@@ -1,0 +1,131 @@
+{% extends "layout_wizard.html" %}
+{% load static %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/paso4_suscripcion.css' %}">
+{% endblock %}
+
+{% block step_title %}Creación de Suscripción y Verificación de Sincronización{% endblock %}
+
+{% block wizard_step %}
+<form method="POST" action="{% url 'paso4_suscripcion' %}" id="form-suscripcion">
+    {% csrf_token %}
+
+    <!-- Configuración de la Suscripción -->
+    <div class="sub-config-card mb-4">
+        <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
+            <i class="bi bi-link-45deg text-primary me-2"></i>Parámetros de Enganche en el Suscriptor ({{ datos.sub.host }})
+        </h6>
+
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold">Nombre de la Suscripción</label>
+                <input type="text" name="sub_name" id="sub_name" class="form-control form-control-sm"
+                       value="{{ sub_cfg.sub_name|default:'sub_replicacion_backup' }}" oninput="actualizarPreviewSQL()" required>
+            </div>
+
+            <div class="col-md-7">
+                <div class="form-check form-switch mb-1">
+                    <input class="form-check-input" type="checkbox" role="switch" id="modo_solo_lectura" name="modo_solo_lectura" value="SI"
+                           {% if sub_cfg.modo_solo_lectura != 'NO' %}checked{% endif %} onchange="actualizarPreviewSQL()">
+                    <label class="form-check-label small fw-semibold" for="modo_solo_lectura">
+                        Bloquear escrituras en la réplica (Modo Activo / Pasivo - Solo Lectura)
+                    </label>
+                </div>
+                <div class="form-text mt-0">
+                    Ejecuta <code>ALTER DATABASE {{ datos.sub.db }} SET default_transaction_read_only = 'on'</code> tras suscribir.
+                </div>
+            </div>
+        </div>
+
+        <!-- Vista previa de la sentencia SQL que se lanzará -->
+        <div class="mt-3">
+            <label class="form-label small fw-semibold text-secondary mb-1">Sentencia a ejecutar en {{ datos.sub.db }}:</label>
+            <div class="sql-preview-box" id="sql-preview">CREATE SUBSCRIPTION {{ sub_cfg.sub_name|default:'sub_replicacion_backup' }}
+CONNECTION 'host={{ datos.pub.host }} port={{ datos.pub.port }} user={{ snapshot_cfg.rep_user }} password=******** dbname={{ datos.pub.db }}'
+PUBLICATION {{ snapshot_cfg.pub_name }}
+WITH (
+    create_slot = false,
+    slot_name = '{{ snapshot_cfg.slot_name }}',
+    copy_data = false
+);</div>
+        </div>
+    </div>
+
+    <!-- PANEL DE MONITOREO DE SALUD EN VIVO -->
+    {% if suscripcion_activa %}
+    <div class="health-card mb-4 shadow-sm">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold text-success mb-0">
+                <i class="bi bi-activity me-2"></i>Estado en Vivo de la Replicación (pg_stat_replication)
+            </h6>
+            <button type="submit" name="accion" value="refrescar_estado" class="btn btn-sm btn-outline-success">
+                <i class="bi bi-arrow-clockwise me-1"></i> Actualizar Métricas
+            </button>
+        </div>
+
+        {% if estado_replicacion %}
+        <div class="table-responsive bg-white rounded border">
+            <table class="table table-sm table-hover mb-0 align-middle">
+                <thead class="table-light small">
+                    <tr>
+                        <th>Suscripción (application_name)</th>
+                        <th>IP Suscriptor</th>
+                        <th>Estado (state)</th>
+                        <th>Modo (sync_state)</th>
+                        <th>Retraso WAL (Lag)</th>
+                    </tr>
+                </thead>
+                <tbody class="small">
+                    {% for fila in estado_replicacion %}
+                    <tr>
+                        <td class="fw-bold">{{ fila.application_name }}</td>
+                        <td>{{ fila.client_addr }}</td>
+                        <td>
+                            {% if fila.state == 'streaming' %}
+                                <span class="status-pill-streaming"><i class="bi bi-broadcast me-1"></i>streaming</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">{{ fila.state }}</span>
+                            {% endif %}
+                        </td>
+                        <td><code>{{ fila.sync_state }}</code></td>
+                        <td class="fw-semibold">{{ fila.lag_wal }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-warning small mb-0">
+            <i class="bi bi-hourglass-split me-1"></i>
+            La suscripción fue creada, pero el worker aún está estableciendo la conexión inicial. Haz clic en <strong>Actualizar Métricas</strong> en unos segundos.
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Botonera -->
+    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+        <a href="{% url 'paso3_backup' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Volver al Paso 3
+        </a>
+
+        <div class="d-flex gap-2">
+            <button type="submit" name="accion" value="crear_suscripcion" id="btn-crear-sub" class="btn btn-success fw-semibold">
+                <i class="bi bi-check2-circle me-1"></i> Activar Suscripción y Sincronizar
+            </button>
+
+            {% if suscripcion_activa %}
+                <a href="{% url 'paso1_conexion' %}" class="btn btn-primary">
+                    <i class="bi bi-house-door-fill me-1"></i> Finalizar Asistente
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/script_paso4.js' %}"></script>
+{% endblock %}
