@@ -20,6 +20,28 @@ body {
     border-radius: 15px;
 }
 
+.main-options{
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+}
+
+.button-main{
+    background-color: #3b82f6;
+    padding: 8px;
+    border-radius: 0px 0px 15px 15px;
+    color: white;
+    border: #3b82f6;
+}
+
+.button-main:hover{
+    background-color: #15489b;
+}
+
+.button-main:active{
+    background-color: #07214b;
+}
+
 .navbar-app {
     background-color: #1e293b;
     border-bottom: 3px solid #3b82f6;
